@@ -259,8 +259,8 @@ export default function ChefApp() {
       <header className="sticky top-0 z-40 bg-gray-900/90 backdrop-blur-md border-b border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20">
-              <ChefHat className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-orange-500/20 bg-white flex items-center justify-center">
+              <img src="/assets/aistudio/Gemini_Generated_Image_35930a5d946d1617_f450e771.png" alt="Logo" className="w-full h-full object-cover" />
             </div>
             <div>
               <h1 className="font-bold text-lg sm:text-xl text-white tracking-tight leading-none">{settings.restaurantName} - Chef KDS</h1>
@@ -476,6 +476,9 @@ export default function ChefApp() {
             <div className="flex-1 overflow-y-auto p-6 bg-gray-100 flex justify-center">
               <div id="printable-receipt" className={`bg-white text-black p-6 font-mono text-xs shadow-lg rounded-xl my-auto ${receiptWidth === '80' ? 'w-[320px]' : 'w-[240px]'}`} style={{ lineHeight: '1.4' }}>
                 <div className="text-center pb-3 border-b border-dashed border-black">
+                  <div className="flex justify-center mb-1">
+                    <img src="/assets/aistudio/Gemini_Generated_Image_35930a5d946d1617_f450e771.png" alt="Billing Logo" className="w-8 h-8 rounded-md object-cover" />
+                  </div>
                   <h2 className="font-bold text-sm uppercase tracking-wider">{settings.restaurantName}</h2>
                   <p className="text-[10px] mt-0.5">{settings.address}</p>
                   <p className="text-[10px] mt-0.5">Ph: {settings.phone}</p>
