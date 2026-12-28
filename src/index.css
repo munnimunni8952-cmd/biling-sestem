@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: #FFFDF9;
+  color: #1F2937;
+  margin: 0;
+  padding: 0;
+}
+
+/* Fallback styling for food card images if CDN is loading */
+img {
+  object-fit: cover;
+}
