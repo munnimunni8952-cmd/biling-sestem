@@ -1,30 +1,1633 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SpiceRoute Fine Dining & Bar - Table Ordering</title>
-    <meta name="description" content="Scan QR code on table and order fine dining items instantly." />
-    <!-- Google Font Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            },
-          },
-        },
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpiceRoute Fine Dining & Bar - Table Ordering</title>
+  <!-- Google Font Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #F1F5F9;
+      --card-bg: #FFFFFF;
+      --navy: #0F172A;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --accent: #EA580C;
+      --green: #16A34A;
+      --red: #DC2626;
+      --gray-light: #E2E8F0;
+      --gray-text: #64748B;
+      --text-dark: #1E293B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #fff;
+    }
+
+    .brand-title {
+      font-size: 1.125rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(22, 163, 74, 0.2);
+      color: #4ADE80;
+      border: 1px solid rgba(22, 163, 74, 0.3);
+    }
+
+    .badge-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22C55E;
+      margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .badge-table {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--accent);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: 90px;
+    }
+
+    /* Banner */
+    .restaurant-banner {
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+      color: white;
+      padding: 16px 20px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    /* Search & Categories */
+    .controls-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media(min-width: 768px) {
+      .controls-section {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
       }
-    </script>
-  </head>
-  <body class="font-sans bg-[#FFFDF9] text-[#1F2937] antialiased">
-    <div id="root"></div>
-    <script type="module" src="/src/customer.tsx"></script>
-  </body>
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 400px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 16px 10px 40px;
+      border-radius: 12px;
+      border: 1px solid var(--gray-light);
+      background: var(--card-bg);
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-text);
+      width: 16px;
+      height: 16px;
+    }
+
+    .categories-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .categories-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      white-space: nowrap;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--card-bg);
+      color: var(--gray-text);
+      border: 1px solid var(--gray-light);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.3);
+    }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 16px;
+    }
+
+    @media(min-width: 640px) {
+      .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(min-width: 1024px) {
+      .menu-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .menu-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--gray-light);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 170px;
+      width: 100%;
+      background: #E2E8F0;
+    }
+
+    .card-img {
+      height: 170px;
+      width: 100%;
+      object-fit: cover;
+    }
+
+    .veg-dot {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+
+    .veg-inner {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .is-veg { background: var(--green); }
+    .is-nonveg { background: var(--red); }
+
+    .freebie-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--green);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+
+    .card-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--gray-text);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+    }
+
+    .card-price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .add-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .add-btn:hover {
+      background: #C2410C;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      background: #FFF7ED;
+      border: 1px solid #FFEDD5;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      background: transparent;
+      border: none;
+      padding: 6px 12px;
+      color: var(--accent);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-num {
+      padding: 0 4px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #9A3412;
+    }
+
+    .out-stock {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--red);
+      background: #FEE2E2;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    /* Sticky Bottom Cart Bar */
+    .sticky-cart-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--navy);
+      color: white;
+      padding: 14px 20px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3);
+      z-index: 40;
+      cursor: pointer;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .cart-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cart-count-badge {
+      background: var(--accent);
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .cart-text-info h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .cart-text-info p {
+      font-size: 0.75rem;
+      color: #94A3B8;
+    }
+
+    .cart-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+
+    /* Cart Drawer */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+    }
+
+    .drawer-overlay.open {
+      display: flex;
+    }
+
+    @media(min-width: 640px) {
+      .drawer-overlay {
+        justify-content: flex-end;
+        align-items: stretch;
+      }
+    }
+
+    .drawer-content {
+      background: var(--card-bg);
+      width: 100%;
+      max-height: 90vh;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -10px 25px rgba(0,0,0,0.15);
+      animation: drawerSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media(min-width: 640px) {
+      .drawer-content {
+        max-width: 480px;
+        max-height: 100vh;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+        animation: drawerSlideRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+    }
+
+    @keyframes drawerSlide {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes drawerSlideRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    .drawer-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--gray-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: var(--bg-color);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--gray-text);
+    }
+
+    .drawer-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      space-y: 16px;
+    }
+
+    .cart-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--gray-light);
+      margin-bottom: 12px;
+    }
+
+    .cart-item-info h5 {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .cart-item-info p {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .cart-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .del-btn {
+      color: var(--gray-text);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .del-btn:hover { color: var(--red); }
+
+    /* Voucher Section */
+    .voucher-section {
+      margin-top: 16px;
+      background: #F8FAFC;
+      border: 1px dashed var(--gray-light);
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .voucher-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .voucher-input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--gray-light);
+      font-size: 0.85rem;
+      outline: none;
+      text-transform: uppercase;
+    }
+
+    .apply-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .applied-tag {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #DCFCE7;
+      color: #166534;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    /* Bill Box */
+    .bill-box {
+      background: #F8FAFC;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 16px;
+      font-size: 0.85rem;
+    }
+
+    .bill-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      color: var(--gray-text);
+    }
+
+    .bill-row.total {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      border-top: 1px solid var(--gray-light);
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+
+    /* Payment options */
+    .payment-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .pay-opt-card {
+      border: 1px solid var(--gray-light);
+      padding: 12px;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .pay-opt-card.selected {
+      border-color: var(--accent);
+      background: #FFF7ED;
+    }
+
+    .pay-opt-card h6 {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .pay-opt-card p {
+      font-size: 0.7rem;
+      color: var(--gray-text);
+      margin-top: 2px;
+    }
+
+    .upi-box {
+      margin-top: 12px;
+      background: #FFF7ED;
+      border: 1px solid #FFEDD5;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .drawer-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--gray-light);
+      background: white;
+    }
+
+    .place-order-btn {
+      width: 100%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+      transition: background 0.2s;
+    }
+
+    .place-order-btn:hover {
+      background: #C2410C;
+    }
+
+    /* Tracker Screen */
+    .tracker-screen {
+      background: #0F172A;
+      color: white;
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+    }
+
+    .tracker-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .step-box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 12px 8px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .step-box.active {
+      background: rgba(234, 88, 12, 0.2);
+      border-color: var(--accent);
+      color: #FDBA74;
+    }
+
+    .step-box.done {
+      background: rgba(22, 163, 74, 0.2);
+      border-color: var(--green);
+      color: #86EFAC;
+    }
+
+    /* Floating tracker bar */
+    .floating-tracker-pill {
+      position: fixed;
+      top: 76px;
+      left: 16px;
+      right: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+      background: #1E293B;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 39;
+      cursor: pointer;
+    }
+
+    /* Print styles */
+    @media print {
+      body * { visibility: hidden; }
+      #printable-receipt, #printable-receipt * { visibility: visible; }
+      #printable-receipt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100% !important;
+        margin: 0;
+        padding: 12px;
+        background: white;
+        color: black;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="brand-area">
+        <img id="headerLogo" src="/assets/aistudio/Gemini_Generated_Image_35930a5d946d1617_f450e771.png" alt="Logo" class="brand-logo" />
+        <div>
+          <h1 id="headerRestName" class="brand-title">SpiceRoute Fine Dining & Bar</h1>
+          <div class="header-badges">
+            <span class="badge-live"><span class="badge-live-dot"></span><span id="connectionText">Firebase Live</span></span>
+            <span id="headerTableBadge" class="badge-table">Table 1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Floating Tracker Pill (if active order exists) -->
+  <div id="stickyTrackerPill" class="floating-tracker-pill" style="display: none;" onclick="scrollToTracker()">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="width: 8px; height: 8px; border-radius: 50%; background: #22C55E; animation: pulse 2s infinite;"></span>
+      <span id="pillText" style="font-size: 0.85rem; font-weight: 700;">Active Order #ORD-1234 • Preparing</span>
+    </div>
+    <span style="font-size: 0.75rem; color: #FDBA74; font-weight: 700;">View ↗</span>
+  </div>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Live Tracker Section (Conditional) -->
+    <div id="trackerSection" style="display: none;" class="tracker-screen">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; margin-bottom: 16px;">
+        <div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span id="trackerOrderId" style="background: var(--accent); padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 800;">ORD-0000</span>
+            <span id="trackerTableLabel" style="font-size: 0.85rem; color: #94A3B8;">Table #1</span>
+          </div>
+          <h3 style="font-size: 1.25rem; font-weight: 800; margin-top: 6px;">Live Order Status</h3>
+        </div>
+        <div style="text-align: right;">
+          <span id="trackerPayBadge" style="font-size: 0.75rem; padding: 4px 10px; border-radius: 6px; font-weight: 700;">Pending</span>
+        </div>
+      </div>
+
+      <div class="tracker-steps">
+        <div id="step1" class="step-box">
+          <div style="font-weight: 800; font-size: 0.85rem;">1. Received</div>
+          <div style="font-size: 0.7rem; color: #94A3B8; margin-top: 2px;">Kitchen Confirmed</div>
+        </div>
+        <div id="step2" class="step-box">
+          <div style="font-weight: 800; font-size: 0.85rem;">2. Preparing</div>
+          <div style="font-size: 0.7rem; color: #94A3B8; margin-top: 2px;">Cooking on Fire</div>
+        </div>
+        <div id="step3" class="step-box">
+          <div style="font-weight: 800; font-size: 0.85rem;">3. Ready</div>
+          <div style="font-size: 0.7rem; color: #94A3B8; margin-top: 2px;">Ready to Serve</div>
+        </div>
+      </div>
+
+      <!-- Unpaid UPI reminder inside tracker -->
+      <div id="trackerUpiBox" style="display: none; margin-top: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; text-align: center;">
+        <p style="font-size: 0.85rem; font-weight: 700; margin-bottom: 8px;">Scan & Pay via UPI</p>
+        <div id="trackerUpiQrContainer" style="background: white; display: inline-block; padding: 8px; border-radius: 8px; margin-bottom: 8px;"></div>
+        <div id="trackerUpiIdText" style="font-size: 0.75rem; color: #94A3B8;"></div>
+        <a id="trackerUpiLink" href="#" style="display: inline-block; margin-top: 8px; background: var(--accent); color: white; padding: 6px 14px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-decoration: none;">Open UPI App ↗</a>
+      </div>
+
+      <div style="margin-top: 16px; display: flex; gap: 8px;">
+        <button onclick="openReceiptModal()" style="flex: 1; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">View / Print Receipt</button>
+        <button id="finishOrderBtn" onclick="finishOrderSession()" style="display: none; flex: 1; background: var(--green); border: none; color: white; padding: 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">Start New Order</button>
+      </div>
+    </div>
+
+    <!-- Banner -->
+    <div id="restaurantBanner" class="restaurant-banner" style="display: none;">
+      <span id="bannerTextContent">Welcome to SpiceRoute Fine Dining</span>
+      <span style="font-size: 1.2rem;">✨</span>
+    </div>
+
+    <!-- Controls (Search & Categories) -->
+    <div class="controls-section">
+      <div class="search-box">
+        <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search dishes, ingredients..." oninput="handleSearch(this.value)" />
+      </div>
+      <div id="categoryContainer" class="categories-scroll">
+        <!-- Categories injected dynamically -->
+      </div>
+    </div>
+
+    <!-- Menu Grid -->
+    <div id="menuGrid" class="menu-grid">
+      <!-- Menu items injected dynamically -->
+    </div>
+  </main>
+
+  <!-- Sticky Cart Bar -->
+  <div id="stickyCartBar" class="sticky-cart-bar" style="display: none;" onclick="openCartDrawer()">
+    <div class="cart-left">
+      <div id="cartCountBadge" class="cart-count-badge">0</div>
+      <div class="cart-text-info">
+        <h4 id="cartTotalItemsText">0 items in cart</h4>
+        <p>Extra charges & taxes included</p>
+      </div>
+    </div>
+    <div class="cart-right">
+      <span id="cartTotalPriceText">₹0</span>
+      <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+    </div>
+  </div>
+
+  <!-- Cart Drawer Overlay -->
+  <div id="cartDrawer" class="drawer-overlay" onclick="handleDrawerOutsideClick(event)">
+    <div class="drawer-content">
+      <div class="drawer-header">
+        <h3 class="drawer-title">Table #<span id="drawerTableNum">1</span> Order Cart</h3>
+        <button class="close-btn" onclick="closeCartDrawer()">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div id="cartItemsList">
+          <!-- Cart items injected here -->
+        </div>
+
+        <!-- Special instructions -->
+        <div style="margin-top: 16px;">
+          <label style="font-size: 0.8rem; font-weight: 700; color: var(--gray-text); display: block; margin-bottom: 6px;">Special Cooking Instructions</label>
+          <input type="text" id="specialNoteInput" placeholder="e.g. Less spicy, extra lemon..." style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-light); border-radius: 8px; font-size: 0.85rem; outline: none;" />
+        </div>
+
+        <!-- Voucher section -->
+        <div class="voucher-section">
+          <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-dark);">Have a Voucher / Coupon?</label>
+          <div class="voucher-input-row">
+            <input type="text" id="voucherInput" class="voucher-input" placeholder="e.g. SPICE20" />
+            <button class="apply-btn" onclick="applyVoucher()">Apply</button>
+          </div>
+          <div id="appliedVoucherTag" class="applied-tag" style="display: none;">
+            <span id="appliedVoucherText">Voucher applied</span>
+            <span onclick="removeVoucher()" style="cursor: pointer; font-weight: 800;">✕</span>
+          </div>
+        </div>
+
+        <!-- Bill Summary -->
+        <div class="bill-box">
+          <div class="bill-row"><span>Subtotal</span><span id="billSubtotal">₹0</span></div>
+          <div id="billDiscountRow" class="bill-row" style="display: none; color: var(--green);"><span>Discount</span><span id="billDiscountAmount">-₹0</span></div>
+          <div class="bill-row"><span>CGST (2.5%)</span><span id="billCgst">₹0</span></div>
+          <div class="bill-row"><span>SGST (2.5%)</span><span id="billSgst">₹0</span></div>
+          <div class="bill-row total"><span>Grand Total</span><span id="billGrandTotal">₹0</span></div>
+        </div>
+
+        <!-- Payment Options -->
+        <div style="margin-top: 16px;">
+          <label style="font-size: 0.8rem; font-weight: 700; color: var(--gray-text); display: block; margin-bottom: 8px;">Select Payment Method</label>
+          <div class="payment-options">
+            <div id="payOptUpi" class="pay-opt-card selected" onclick="setPaymentMethod('upi')">
+              <h6>Pay via UPI QR</h6>
+              <p>GPay, PhonePe, Paytm</p>
+            </div>
+            <div id="payOptCounter" class="pay-opt-card" onclick="setPaymentMethod('counter')">
+              <h6>Pay at Counter</h6>
+              <p>Cash or Card at desk</p>
+            </div>
+          </div>
+
+          <!-- Dynamic UPI QR Box -->
+          <div id="upiBox" class="upi-box">
+            <div id="cartUpiQrContainer" style="background: white; display: inline-block; padding: 8px; border-radius: 8px; margin-bottom: 6px;"></div>
+            <p id="cartUpiIdText" style="font-size: 0.75rem; color: var(--gray-text); font-weight: 600;"></p>
+            <a id="cartUpiAppLink" href="#" style="display: inline-block; margin-top: 8px; background: var(--accent); color: white; padding: 6px 14px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-decoration: none;">Open UPI App ↗</a>
+            <div style="margin-top: 12px;">
+              <input type="text" id="utrInput" placeholder="Enter UTR / Ref Number (optional)" style="width: 100%; padding: 8px; font-size: 0.8rem; border: 1px solid var(--gray-light); border-radius: 8px; text-align: center; outline: none;" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="drawer-footer">
+        <button class="place-order-btn" onclick="placeOrder()">Place Order (<span id="drawerGrandTotalBtn">₹0</span>)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thermal Receipt Modal -->
+  <div id="receiptModal" class="drawer-overlay" style="align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 20px; width: 100%; max-width: 400px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;">
+      <div style="padding: 16px; background: var(--navy); color: white; display: flex; justify-content: space-between; align-items: center;" class="no-print">
+        <h4 style="font-size: 0.95rem; font-weight: 700;">POS Thermal Receipt</h4>
+        <button onclick="closeReceiptModal()" style="background: none; border: none; color: white; font-size: 1.1rem; cursor: pointer;">✕</button>
+      </div>
+      <div style="padding: 20px; overflow-y: auto; flex: 1; display: flex; justify-content: center; background: #E2E8F0;">
+        <div id="printable-receipt" style="background: white; color: black; width: 280px; padding: 16px; font-family: monospace; font-size: 0.75rem; line-height: 1.4; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 8px;">
+          <!-- Thermal content injected here -->
+        </div>
+      </div>
+      <div style="padding: 16px; background: white; border-top: 1px solid var(--gray-light); display: flex; gap: 10px;" class="no-print">
+        <button onclick="window.print()" style="flex: 1; background: var(--primary); color: white; border: none; padding: 10px; border-radius: 10px; font-weight: 700; cursor: pointer;">Print Receipt</button>
+        <button onclick="closeReceiptModal()" style="background: #E2E8F0; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QRCode.js CDN for QR generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+  <!-- App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDkLcUHt4-RkEEBZBKE7WLdSuAV_lXbuco",
+      authDomain: "school-18791.firebaseapp.com",
+      databaseURL: "https://school-18791-default-rtdb.firebaseio.com",
+      projectId: "school-18791",
+      storageBucket: "school-18791.firebasestorage.app",
+      messagingSenderId: "931859123897",
+      appId: "1:931859123897:web:1810d960ed41f2ba8ad568"
+    };
+
+    let db = null;
+    let isLive = false;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+      isLive = true;
+    } catch(e) {
+      console.warn("Firebase init failed, using local mode", e);
+    }
+
+    // Safe Storage Helper
+    const safeStorage = {
+      mem: {},
+      getItem(k) {
+        try { return localStorage.getItem(k) ?? this.mem[k] ?? null; } catch(e) { return this.mem[k] ?? null; }
+      },
+      setItem(k, v) {
+        try { localStorage.setItem(k, v); } catch(e) { this.mem[k] = v; }
+      },
+      removeItem(k) {
+        try { localStorage.removeItem(k); } catch(e) { delete this.mem[k]; }
+      }
+    };
+
+    // Strict Table Lock from URL
+    const params = new URLSearchParams(window.location.search);
+    const urlTable = parseInt(params.get("table"), 10);
+    const currentTable = (!isNaN(urlTable) && urlTable >= 1 && urlTable <= 50) ? urlTable : 1;
+
+    document.getElementById("headerTableBadge").innerText = `Table ${currentTable}`;
+    document.getElementById("drawerTableNum").innerText = currentTable;
+    document.getElementById("trackerTableLabel").innerText = `Table #${currentTable}`;
+
+    if (!isLive) {
+      document.getElementById("connectionText").innerText = "Local Mode";
+    }
+
+    // State
+    let restaurantSettings = {
+      restaurantName: "SpiceRoute Fine Dining & Bar",
+      address: "124 Heritage Avenue, New Delhi",
+      phone: "+91 98765 43210",
+      upiId: "spiceroute@ybl",
+      payeeName: "SpiceRoute Hospitality",
+      bannerText: "✨ Special 10% Off on All Biryanis Today! Use Code SPICE10"
+    };
+
+    let menuItems = [
+      { id: 'm1', name: 'Paneer Tikka', category: 'Starters', price: 280, isVeg: true, desc: 'Tandoori spiced cottage cheese skewers with mint chutney', image: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80', available: true, freebie: null },
+      { id: 'm2', name: 'Chicken Seekh Kebab', category: 'Starters', price: 340, isVeg: false, desc: 'Juicy minced chicken kebabs grilled over charcoal', image: 'https://images.unsplash.com/photo-1599487488170-d3319f2d4493?auto=format&fit=crop&w=600&q=80', available: true, freebie: null },
+      { id: 'm3', name: 'Butter Chicken', category: 'Main Course', price: 420, isVeg: false, desc: 'Tender chicken in rich, velvety tomato butter gravy', image: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=600&q=80', available: true, freebie: 'Free Cold Drink (250ml)' },
+      { id: 'm4', name: 'Dal Makhani', category: 'Main Course', price: 300, isVeg: true, desc: 'Slow-cooked black lentils simmered overnight with butter and cream', image: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80', available: true, freebie: null },
+      { id: 'm5', name: 'Chicken Dum Biryani', category: 'Biryani & Rice', price: 390, isVeg: false, desc: 'Aromatic basmati rice layered with spiced chicken and saffron', image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80', available: true, freebie: 'Free Raita' },
+      { id: 'm6', name: 'Garlic Butter Naan', category: 'Breads', price: 75, isVeg: true, desc: 'Tandoori leavened flatbread topped with garlic and butter', image: 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=600&q=80', available: true, freebie: null },
+      { id: 'm7', name: 'Mango Lassi', category: 'Beverages', price: 120, isVeg: true, desc: 'Refreshing yogurt smoothie blended with ripe alphonso mangoes', image: 'https://images.unsplash.com/photo-1527661591475-527312dd65f5?auto=format&fit=crop&w=600&q=80', available: true, freebie: null },
+      { id: 'm8', name: 'Saffron Rasmalai', category: 'Desserts', price: 160, isVeg: true, desc: 'Soft cottage cheese patties immersed in chilled sweet saffron milk', image: 'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=600&q=80', available: true, freebie: null }
+    ];
+
+    let vouchers = [
+      { code: 'SPICE10', discountType: 'percent', discountValue: 10, minOrder: 500, active: true },
+      { code: 'FLAT100', discountType: 'flat', discountValue: 100, minOrder: 1000, active: true }
+    ];
+
+    let cart = [];
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let selectedPaymentMethod = 'upi';
+    let appliedVoucher = null;
+    let activeOrderData = null;
+
+    const categories = ['All', 'Starters', 'Main Course', 'Biryani & Rice', 'Breads', 'Beverages', 'Desserts', 'Combos'];
+
+    // Init App
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategories();
+      renderMenu();
+      loadFirebaseData();
+      checkActiveOrder();
+    });
+
+    function loadFirebaseData() {
+      if (!db || !isLive) return;
+
+      // Settings
+      onValue(ref(db, 'restaurant_settings'), (snap) => {
+        const val = snap.val();
+        if (val) {
+          restaurantSettings = { ...restaurantSettings, ...val };
+          document.getElementById('headerRestName').innerText = restaurantSettings.restaurantName;
+          if (restaurantSettings.bannerText) {
+            document.getElementById('bannerTextContent').innerText = restaurantSettings.bannerText;
+            document.getElementById('restaurantBanner').style.display = 'flex';
+          }
+        }
+      });
+
+      // Menu
+      onValue(ref(db, 'restaurant_menu'), (snap) => {
+        const val = snap.val();
+        if (val) {
+          const list = Object.keys(val).map(k => ({ ...val[k], id: k }));
+          if (list.length > 0) {
+            menuItems = list;
+            renderMenu();
+          }
+        }
+      });
+
+      // Vouchers
+      onValue(ref(db, 'restaurant_vouchers'), (snap) => {
+        const val = snap.val();
+        if (val) {
+          vouchers = Object.keys(val).map(k => ({ ...val[k], code: k }));
+        }
+      });
+    }
+
+    // Render Categories
+    function renderCategories() {
+      const container = document.getElementById('categoryContainer');
+      container.innerHTML = categories.map(cat => `
+        <button class="cat-pill ${activeCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</button>
+      `).join('');
+    }
+
+    window.selectCategory = function(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderMenu();
+    };
+
+    window.handleSearch = function(val) {
+      searchQuery = val.toLowerCase();
+      renderMenu();
+    };
+
+    // Render Menu
+    function renderMenu() {
+      const grid = document.getElementById('menuGrid');
+      const filtered = menuItems.filter(item => {
+        const matchesCat = activeCategory === 'All' || item.category === activeCategory;
+        const matchesSearch = item.name.toLowerCase().includes(searchQuery) || item.desc.toLowerCase().includes(searchQuery);
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--gray-text);">No dishes found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const cartItem = cart.find(c => c.id === item.id);
+        const isAvailable = item.available !== false;
+
+        return `
+          <div class="menu-card">
+            <div class="card-img-wrap">
+              <img src="${item.image || 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80'}" alt="${item.name}" class="card-img" />
+              <div class="veg-dot">
+                <div class="veg-inner ${item.isVeg ? 'is-veg' : 'is-nonveg'}"></div>
+              </div>
+              ${item.freebie ? `<div class="freebie-tag">${item.freebie}</div>` : ''}
+            </div>
+            <div class="card-body">
+              <div>
+                <h3 class="card-title">${item.name}</h3>
+                <p class="card-desc">${item.desc || ''}</p>
+              </div>
+              <div class="card-footer">
+                <span class="card-price">₹${item.price}</span>
+                ${!isAvailable ? `<span class="out-stock">Out of Stock</span>` : 
+                  cartItem ? `
+                    <div class="qty-control">
+                      <button class="qty-btn" onclick="updateQty('${item.id}', -1)">-</button>
+                      <span class="qty-num">${cartItem.qty}</span>
+                      <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+                    </div>
+                  ` : `
+                    <button class="add-btn" onclick="addToCart('${item.id}')">Add +</button>
+                  `
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addToCart = function(id) {
+      const item = menuItems.find(m => m.id === id);
+      if (!item || item.available === false) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: item.id, name: item.name, price: item.price, isVeg: item.isVeg, qty: 1, freebie: item.freebie });
+      }
+      updateCartUI();
+      renderMenu();
+    };
+
+    window.updateQty = function(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx > -1) {
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) {
+          cart.splice(idx, 1);
+        }
+      }
+      updateCartUI();
+      renderMenu();
+    };
+
+    function updateCartUI() {
+      const totalCount = cart.reduce((s, i) => s + i.qty, 0);
+      const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+
+      const stickyBar = document.getElementById('stickyCartBar');
+      if (totalCount > 0) {
+        stickyBar.style.display = 'flex';
+        document.getElementById('cartCountBadge').innerText = totalCount;
+        document.getElementById('cartTotalItemsText').innerText = `${totalCount} item${totalCount > 1 ? 's' : ''}`;
+        document.getElementById('cartTotalPriceText').innerText = `₹${subtotal}`;
+      } else {
+        stickyBar.style.display = 'none';
+        closeCartDrawer();
+      }
+    }
+
+    window.openCartDrawer = function() {
+      document.getElementById('cartDrawer').classList.add('open');
+      renderCartItems();
+    };
+
+    window.closeCartDrawer = function() {
+      document.getElementById('cartDrawer').classList.remove('open');
+    };
+
+    window.handleDrawerOutsideClick = function(e) {
+      if (e.target.id === 'cartDrawer') closeCartDrawer();
+    };
+
+    function renderCartItems() {
+      const list = document.getElementById('cartItemsList');
+      if (cart.length === 0) {
+        list.innerHTML = `<p style="color: var(--gray-text); text-align: center; padding: 20px;">Your cart is empty.</p>`;
+        return;
+      }
+
+      list.innerHTML = cart.map(item => `
+        <div class="cart-item-row">
+          <div class="cart-item-info">
+            <h5>${item.name}</h5>
+            <p>₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</p>
+          </div>
+          <div class="cart-item-actions">
+            <div class="qty-control">
+              <button class="qty-btn" onclick="updateQty('${item.id}', -1)">-</button>
+              <span class="qty-num">${item.qty}</span>
+              <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+            </div>
+            <button class="del-btn" onclick="removeFromCart('${item.id}')">
+              <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      calcBill();
+    }
+
+    window.removeFromCart = function(id) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx > -1) cart.splice(idx, 1);
+      renderCartItems();
+      updateCartUI();
+    };
+
+    // Voucher logic
+    window.applyVoucher = function() {
+      const code = document.getElementById('voucherInput').value.trim().toUpperCase();
+      const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const v = vouchers.find(item => item.code === code && item.active);
+
+      if (!v) {
+        alert("Invalid or inactive coupon code.");
+        return;
+      }
+
+      if (subtotal < (v.minOrder || 0)) {
+        alert(`Minimum order of ₹${v.minOrder} required for this coupon.`);
+        return;
+      }
+
+      appliedVoucher = v;
+      document.getElementById('appliedVoucherText').innerText = `Coupon ${v.code} Applied!`;
+      document.getElementById('appliedVoucherTag').style.display = 'flex';
+      calcBill();
+    };
+
+    window.removeVoucher = function() {
+      appliedVoucher = null;
+      document.getElementById('appliedVoucherTag').style.display = 'none';
+      document.getElementById('voucherInput').value = '';
+      calcBill();
+    };
+
+    function calcBill() {
+      const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      let discount = 0;
+
+      if (appliedVoucher) {
+        if (appliedVoucher.discountType === 'percent') {
+          discount = Math.round(subtotal * (appliedVoucher.discountValue / 100));
+        } else {
+          discount = appliedVoucher.discountValue;
+        }
+        if (discount > subtotal) discount = subtotal;
+      }
+
+      const taxable = subtotal - discount;
+      const cgst = taxable * 0.025;
+      const sgst = taxable * 0.025;
+      const grandTotal = Math.round(taxable + cgst + sgst);
+
+      document.getElementById('billSubtotal').innerText = `₹${subtotal}`;
+      if (discount > 0) {
+        document.getElementById('billDiscountAmount').innerText = `-₹${discount}`;
+        document.getElementById('billDiscountRow').style.display = 'flex';
+      } else {
+        document.getElementById('billDiscountRow').style.display = 'none';
+      }
+
+      document.getElementById('billCgst').innerText = `₹${cgst.toFixed(2)}`;
+      document.getElementById('billSgst').innerText = `₹${sgst.toFixed(2)}`;
+      document.getElementById('billGrandTotal').innerText = `₹${grandTotal}`;
+      document.getElementById('drawerGrandTotalBtn').innerText = `₹${grandTotal}`;
+
+      // Update UPI QR Code if UPI selected
+      if (selectedPaymentMethod === 'upi') {
+        renderUpiQr(grandTotal);
+      }
+    }
+
+    window.setPaymentMethod = function(method) {
+      selectedPaymentMethod = method;
+      if (method === 'upi') {
+        document.getElementById('payOptUpi').classList.add('selected');
+        document.getElementById('payOptCounter').classList.remove('selected');
+        document.getElementById('upiBox').style.display = 'block';
+        const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+        let discount = appliedVoucher ? (appliedVoucher.discountType === 'percent' ? Math.round(subtotal * appliedVoucher.discountValue / 100) : appliedVoucher.discountValue) : 0;
+        const grandTotal = Math.round((subtotal - discount) * 1.05);
+        renderUpiQr(grandTotal);
+      } else {
+        document.getElementById('payOptCounter').classList.add('selected');
+        document.getElementById('payOptUpi').classList.remove('selected');
+        document.getElementById('upiBox').style.display = 'none';
+      }
+    };
+
+    function renderUpiQr(amount) {
+      const container = document.getElementById('cartUpiQrContainer');
+      container.innerHTML = '';
+      const upiId = restaurantSettings.upiId || 'spiceroute@ybl';
+      const payeeName = restaurantSettings.payeeName || 'SpiceRoute';
+      const upiLink = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}&am=${amount.toFixed(2)}&cu=INR&tn=Table+${currentTable}`;
+      
+      document.getElementById('cartUpiIdText').innerText = `UPI ID: ${upiId}`;
+      document.getElementById('cartUpiAppLink').href = upiLink;
+
+      new QRCode(container, {
+        text: upiLink,
+        width: 140,
+        height: 140
+      });
+    }
+
+    // Place Order
+    window.placeOrder = function() {
+      if (cart.length === 0) return;
+
+      const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      let discount = appliedVoucher ? (appliedVoucher.discountType === 'percent' ? Math.round(subtotal * appliedVoucher.discountValue / 100) : appliedVoucher.discountValue) : 0;
+      const taxable = subtotal - discount;
+      const gst = taxable * 0.05;
+      const grandTotal = Math.round(taxable + gst);
+
+      const orderId = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+      const utrVal = document.getElementById('utrInput')?.value.trim() || '';
+      const noteVal = document.getElementById('specialNoteInput')?.value.trim() || '';
+
+      const newOrder = {
+        orderId: orderId,
+        tableNumber: currentTable,
+        items: cart.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty, isVeg: i.isVeg, note: noteVal })),
+        subtotal: subtotal,
+        discount: discount,
+        voucherCode: appliedVoucher ? appliedVoucher.code : null,
+        gst: gst,
+        grandTotal: grandTotal,
+        paymentMethod: selectedPaymentMethod,
+        paymentStatus: selectedPaymentMethod === 'upi' && utrVal ? 'paid' : 'pending',
+        utrRef: utrVal,
+        status: 'new',
+        createdAt: Date.now()
+      };
+
+      const storageKey = `active_order_table_${currentTable}`;
+
+      if (db && isLive) {
+        const newRef = push(ref(db, 'restaurant_orders'));
+        const orderKey = newRef.key;
+        set(newRef, newOrder).then(() => {
+          safeStorage.setItem(storageKey, orderKey);
+          finalizeOrderPlacement(newOrder, orderKey);
+        }).catch(err => {
+          console.error("Firebase push error", err);
+          alert("Failed to place order. Please check network.");
+        });
+      } else {
+        // Local mode fallback
+        const orderKey = 'local_' + orderId;
+        let orders = JSON.parse(safeStorage.getItem('sr_orders') || '{}');
+        orders[orderKey] = newOrder;
+        safeStorage.setItem('sr_orders', JSON.stringify(orders));
+        safeStorage.setItem(storageKey, orderKey);
+        finalizeOrderPlacement(newOrder, orderKey);
+      }
+    };
+
+    function finalizeOrderPlacement(order, orderKey) {
+      cart = [];
+      appliedVoucher = null;
+      updateCartUI();
+      closeCartDrawer();
+
+      confetti({
+        particleCount: 100,
+        spread: 80,
+        origin: { y: 0.6 }
+      });
+
+      initTracker(orderKey, order);
+    }
+
+    // Active Order Tracker for Table
+    function checkActiveOrder() {
+      const storageKey = `active_order_table_${currentTable}`;
+      const activeKey = safeStorage.getItem(storageKey);
+
+      if (!activeKey) return;
+
+      if (db && isLive && !activeKey.startsWith('local_')) {
+        onValue(ref(db, `restaurant_orders/${activeKey}`), (snap) => {
+          const order = snap.val();
+          if (order && Number(order.tableNumber) === currentTable) {
+            activeOrderData = { ...order, firebaseKey: activeKey };
+            renderTracker(activeOrderData);
+          } else {
+            safeStorage.removeItem(storageKey);
+            document.getElementById('trackerSection').style.display = 'none';
+            document.getElementById('stickyTrackerPill').style.display = 'none';
+          }
+        });
+      } else {
+        let orders = JSON.parse(safeStorage.getItem('sr_orders') || '{}');
+        const order = orders[activeKey];
+        if (order && Number(order.tableNumber) === currentTable) {
+          activeOrderData = { ...order, firebaseKey: activeKey };
+          renderTracker(activeOrderData);
+        } else {
+          safeStorage.removeItem(storageKey);
+        }
+      }
+    }
+
+    function initTracker(orderKey, order) {
+      activeOrderData = { ...order, firebaseKey: orderKey };
+      renderTracker(activeOrderData);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderTracker(order) {
+      document.getElementById('trackerSection').style.display = 'block';
+      document.getElementById('stickyTrackerPill').style.display = 'flex';
+      document.getElementById('pillText').innerText = `Order #${order.orderId} • ${capitalize(order.status)}`;
+      document.getElementById('trackerOrderId').innerText = order.orderId;
+
+      const payBadge = document.getElementById('trackerPayBadge');
+      if (order.paymentStatus === 'paid') {
+        payBadge.innerText = '✓ Paid via UPI';
+        payBadge.style.background = 'rgba(22, 163, 74, 0.2)';
+        payBadge.style.color = '#86EFAC';
+        document.getElementById('trackerUpiBox').style.display = 'none';
+      } else {
+        payBadge.innerText = '⏳ Payment Pending';
+        payBadge.style.background = 'rgba(234, 179, 8, 0.2)';
+        payBadge.style.color = '#FDE047';
+        if (order.paymentMethod === 'upi') {
+          document.getElementById('trackerUpiBox').style.display = 'block';
+          const container = document.getElementById('trackerUpiQrContainer');
+          container.innerHTML = '';
+          const upiId = restaurantSettings.upiId || 'spiceroute@ybl';
+          const upiLink = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(restaurantSettings.payeeName || 'SpiceRoute')}&am=${order.grandTotal.toFixed(2)}&cu=INR&tn=${order.orderId}`;
+          document.getElementById('trackerUpiIdText').innerText = `UPI ID: ${upiId}`;
+          document.getElementById('trackerUpiLink').href = upiLink;
+          new QRCode(container, { text: upiLink, width: 120, height: 120 });
+        }
+      }
+
+      // Steps update
+      const s1 = document.getElementById('step1');
+      const s2 = document.getElementById('step2');
+      const s3 = document.getElementById('step3');
+
+      s1.className = 'step-box';
+      s2.className = 'step-box';
+      s3.className = 'step-box';
+
+      if (order.status === 'new') {
+        s1.classList.add('active');
+      } else if (order.status === 'preparing') {
+        s1.classList.add('done');
+        s2.classList.add('active');
+      } else if (order.status === 'ready') {
+        s1.classList.add('done');
+        s2.classList.add('done');
+        s3.classList.add('active');
+      } else if (order.status === 'completed') {
+        s1.classList.add('done');
+        s2.classList.add('done');
+        s3.classList.add('done');
+        document.getElementById('finishOrderBtn').style.display = 'block';
+      }
+    }
+
+    window.scrollToTracker = function() {
+      document.getElementById('trackerSection').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.finishOrderSession = function() {
+      const storageKey = `active_order_table_${currentTable}`;
+      safeStorage.removeItem(storageKey);
+      document.getElementById('trackerSection').style.display = 'none';
+      document.getElementById('stickyTrackerPill').style.display = 'none';
+      activeOrderData = null;
+      window.location.reload();
+    };
+
+    // Thermal Receipt Modal
+    window.openReceiptModal = function() {
+      if (!activeOrderData) return;
+      const modal = document.getElementById('receiptModal');
+      const container = document.getElementById('printable-receipt');
+
+      container.innerHTML = `
+        <div style="text-align: center; border-bottom: 1px dashed black; padding-bottom: 8px; margin-bottom: 8px;">
+          <h3 style="font-weight: 800; font-size: 0.85rem;">${restaurantSettings.restaurantName}</h3>
+          <p>${restaurantSettings.address}</p>
+          <p>Ph: ${restaurantSettings.phone}</p>
+        </div>
+        <div style="margin-bottom: 8px; border-bottom: 1px dashed black; padding-bottom: 8px;">
+          <div><b>Order ID:</b> ${activeOrderData.orderId}</div>
+          <div><b>Table:</b> Table #${activeOrderData.tableNumber}</div>
+          <div><b>Time:</b> ${new Date(activeOrderData.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+          <div><b>Payment:</b> ${activeOrderData.paymentStatus.toUpperCase()} (${activeOrderData.paymentMethod.toUpperCase()})</div>
+        </div>
+        <div style="margin-bottom: 8px; border-bottom: 1px dashed black; padding-bottom: 8px;">
+          <div style="display: flex; justify-content: font-weight: bold; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 4px;">
+            <span>ITEM</span><span>QTY / AMT</span>
+          </div>
+          ${activeOrderData.items.map(i => `
+            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+              <span>${i.qty}x ${i.name}</span>
+              <span>₹${i.price * i.qty}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div>
+          <div style="display: flex; justify-content: space-between;"><span>Subtotal:</span><span>₹${activeOrderData.subtotal}</span></div>
+          ${activeOrderData.discount ? `<div style="display: flex; justify-content: space-between; color: green;"><span>Discount:</span><span>-₹${activeOrderData.discount}</span></div>` : ''}
+          <div style="display: flex; justify-content: space-between;"><span>CGST (2.5%):</span><span>₹${(activeOrderData.gst / 2).toFixed(2)}</span></div>
+          <div style="display: flex; justify-content: space-between;"><span>SGST (2.5%):</span><span>₹${(activeOrderData.gst / 2).toFixed(2)}</span></div>
+          <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 0.85rem; border-top: 1px dashed black; margin-top: 6px; padding-top: 6px;">
+            <span>GRAND TOTAL:</span><span>₹${activeOrderData.grandTotal}</span>
+          </div>
+        </div>
+        <div style="text-align: center; margin-top: 12px; font-size: 0.7rem;">
+          <b>Thank you for dining with us!</b>
+        </div>
+      `;
+
+      modal.classList.add('open');
+    };
+
+    window.closeReceiptModal = function() {
+      document.getElementById('receiptModal').classList.remove('open');
+    };
+
+    function capitalize(str) {
+      if (!str) return '';
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+  </script>
+</body>
 </html>
